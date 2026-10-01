@@ -1,0 +1,155 @@
+---
+# If true, the FSM transitions are managed by an external tool
+Managed: false
+# If true and the FSM is self-managed, transitions should be triggered
+StepByStep: true
+# Change idle behaviour, if true the state is kept until transition,
+# otherwise the FSM holds the last state until transition
+IdleKeepState: true
+# Where to look for state libraries
+StatesLibraries:
+- "@MC_STATES_DEFAULT_RUNTIME_INSTALL_PREFIX@"
+- "@MC_STATES_RUNTIME_INSTALL_PREFIX@"
+# Where to look for state files
+StatesFiles:
+- "@MC_STATES_DEFAULT_RUNTIME_INSTALL_PREFIX@/data"
+- "@MC_STATES_RUNTIME_INSTALL_PREFIX@/data"
+# If true, state factory will be more verbose
+VerboseStateFactory: false
+
+# Name of the main robot
+MainRobot:
+  name: robogami_1
+
+# Additional robots to load
+robots:
+  ground:
+    module: env/ground
+  robogami_2:
+    module: robogami
+  robogami_3:
+    module: robogami
+
+# General constraints, always on
+constraints:
+- type: contact
+- type: kinematics
+  damper: [0.1, 0.01, 0.5]
+- type: compoundJoint
+
+# Distance constraint
+distanceConstraints:
+- useEssential: true
+
+# Initial set of contacts
+contacts:
+# Gorund to base module connection
+- r1: ground
+  r2: robogami_1
+  r1Surface: AllGround
+  r2Surface: Base
+# Bottom to middle module connection
+- r1: robogami_1
+  r2: robogami_2
+  r1Surface: Top
+  r2Surface: Base
+# Middle to top module connection
+- r1: robogami_2
+  r2: robogami_3
+  r1Surface: Top
+  r2Surface: Base
+# Closed-chain contact constraints base module
+- r1: robogami_1
+  r2: robogami_1
+  r1Surface: Leg2
+  r2Surface: TopLeg2
+- r1: robogami_1
+  r2: robogami_1
+  r1Surface: Leg3
+  r2Surface: TopLeg3
+# Closed-chain contact constraints middle module
+- r1: robogami_2
+  r2: robogami_2
+  r1Surface: Leg2
+  r2Surface: TopLeg2
+- r1: robogami_2
+  r2: robogami_2
+  r1Surface: Leg3
+  r2Surface: TopLeg3
+# Closed-chain contact constraints top module
+- r1: robogami_3
+  r2: robogami_3
+  r1Surface: Leg2
+  r2Surface: TopLeg2
+- r1: robogami_3
+  r2: robogami_3
+  r1Surface: Leg3
+  r2Surface: TopLeg3
+
+# Posture task parameters
+# jointWeights are low for the passive DoFs, shared by all Robogami modules
+robogami_1: &robogami-posture
+  posture:
+    stiffness: 1
+    weight: 10
+    jointWeights:
+      x_l1rotx: 0.001
+      x_l1roty: 0.001
+      x_l1top: 0.001
+      x_l2rotx: 0.001
+      x_l2roty: 0.001
+      x_l2top: 0.001
+      x_l3rotx: 0.001
+      x_l3roty: 0.001
+      x_l3top: 0.001
+      l1topBase: 0.001
+      l2TopMove: 0.001
+      l3TopMove: 0.001
+robogami_2: *robogami-posture
+robogami_3: *robogami-posture
+
+# FSM text states
+states:
+
+  DefaultPosture:
+    base: MetaTasks
+    tasks:
+      Robogami1Posture: &default-posture-target
+        type: posture
+        robot: robogami_1
+        target:
+          l1: [0.17] # 10 deg
+          l2: [0.17]
+          l3: [0.17]
+      Robogami2Posture:
+        <<: *default-posture-target
+        robot: robogami_2
+      Robogami3Posture:
+        <<: *default-posture-target
+        robot: robogami_3
+
+  StretchOut:
+    base: MetaTasks
+    tasks:
+      Robogami1Posture: &stretch-out-target
+        type: posture
+        robot: robogami_1
+        target:
+          l1: [1.0] # 57 deg
+          l2: [1.0]
+          l3: [1.0]
+      Robogami2Posture:
+        <<: *stretch-out-target
+        robot: robogami_2
+      Robogami3Posture:
+        <<: *stretch-out-target
+        robot: robogami_3
+
+# Transitions map
+transitions:
+- [MMRobogamiController_Initial, OK, DefaultPosture, Strict]
+- [DefaultPosture, OK, StretchOut, Strict]
+- [StretchOut, OK, DefaultPosture, Strict]
+
+# Initial state
+init: MMRobogamiController_Initial

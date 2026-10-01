@@ -1,12 +1,12 @@
-Multi-module Robogami arm mc_rtc FSM controller
+MMRobogamiController (Multi-Module Robogami arm mc_rtc FSM controller)
 ================
 
-This controller is used to create robotic arms composed of several Robogami modules serially attached to one another.
+This controller is used to create robotic arms composed of several Robogami modules serially attached to one another. "MM" stands for "Multi-Module".
 
 ## Clone
 
 ```
-git clone https://github.com/anastasiabolotnikova/multi_module_robogami_controller
+git clone https://github.com/anastasiabolotnikova/mm_robogami_controller
 ```
 
 ## Build
@@ -19,10 +19,14 @@ sudo make install
 ```
 
 ## Configure
-Modify the mc_rtc configuration file `$INSTALL_PREFIX/etc/mc_rtc.yaml` so that is uses the Robogami robot and newly installed MultiModuleRobogamiController:
+Modify the mc_rtc configuration file `$INSTALL_PREFIX/etc/mc_rtc.yaml` so that is uses the Robogami robot and newly installed MMRobogamiController:
 ```
-MainRobot: env/groud
-Enabled: MultiModuleRobogamiController
+# What robot is being controlled
+MainRobot:
+  module: robogami
+  name: robogami_1
+# Enabled controllers
+Enabled: [MMRobogamiController]
 ```
 
 ## Run
