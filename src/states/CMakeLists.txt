@@ -1,4 +1,6 @@
 add_fsm_state_simple(MMRobogamiController_Initial)
 add_fsm_state_simple(RobogamiEEControl)
+add_fsm_state_simple(RobogamiWaypointTour)
+add_fsm_state_simple(RobogamiCircleTrajectory)
 
 add_fsm_data_directory(data)
