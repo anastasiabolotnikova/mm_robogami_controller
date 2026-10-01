@@ -36,8 +36,14 @@ robots:
 constraints:
 - type: contact
 - type: kinematics
+  robot: robogami_1
   damper: [0.1, 0.01, 0.5]
-- type: compoundJoint
+- type: kinematics
+  robot: robogami_2
+  damper: [0.1, 0.01, 0.5]
+- type: kinematics
+  robot: robogami_3
+  damper: [0.1, 0.01, 0.5]
 
 # Distance constraint
 distanceConstraints:
