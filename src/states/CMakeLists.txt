@@ -1,3 +1,4 @@
 add_fsm_state_simple(MMRobogamiController_Initial)
+add_fsm_state_simple(EndEffectorControl)
 
 add_fsm_data_directory(data)

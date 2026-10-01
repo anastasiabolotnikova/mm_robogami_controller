@@ -153,14 +153,14 @@ states:
         <<: *stretch-out-target
         robot: robogami_3
 
-  # Interactively control the top module's end-effector via GUI
+  # Interactively control the end-effector
   EndEffectorControl:
-    base: MetaTasks
-    tasks:
-      Robogami3EndEffector:
-        type: transform
-        robot: robogami_3
-        frame: topCenter
+    base: EndEffectorControl
+    robot: robogami_3
+    frame: topCenter
+    contrrolOrientation: false
+    maxError: 0.1
+    maxSpeed: 0.5
 
 # Transitions map
 transitions:
