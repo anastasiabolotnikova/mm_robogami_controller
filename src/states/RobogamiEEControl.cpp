@@ -1,6 +1,6 @@
-#include "EndEffectorControl.h"
+#include "RobogamiEEControl.h"
 
-void EndEffectorControl::configure(const mc_rtc::Configuration & config)
+void RobogamiEEControl::configure(const mc_rtc::Configuration & config)
 {
   config("robot", robot_);
   config("frame", frame_);
@@ -13,12 +13,11 @@ void EndEffectorControl::configure(const mc_rtc::Configuration & config)
   config("postureRobots", postureRobots_);
 }
 
-void EndEffectorControl::start(mc_control::fsm::Controller & ctl)
+void RobogamiEEControl::start(mc_control::fsm::Controller & ctl)
 {
   task_ = std::make_shared<mc_tasks::TransformTask>(ctl.robot(robot_).frame(frame_), stiffness_, weight_);
   if(!controlOrientation_)
   {
-    // dimWeight is ordered [angular (3), linear (3)], zero-weighting the angular part frees orientation
     task_->dimWeight((Eigen::Vector6d() << 0, 0, 0, 1, 1, 1).finished());
   }
   ctl.solver().addTask(task_);
@@ -32,15 +31,16 @@ void EndEffectorControl::start(mc_control::fsm::Controller & ctl)
   }
 }
 
-bool EndEffectorControl::run(mc_control::fsm::Controller & ctl)
+bool RobogamiEEControl::run(mc_control::fsm::Controller & ctl)
 {
   double errorNorm = task_->eval().norm();
   double speedNorm = task_->speed().norm();
   if(errorNorm > maxError_ || speedNorm > maxSpeed_)
   {
     mc_rtc::log::warning(
-        "[{}] Target rejected: error={:.3f} (max {:.3f}) speed={:.3f} (max {:.3f}), holding last safe pose", name(),
+        "[{}] Target rejected: error={:.3f} (max {:.3f}) speed={:.3f} (max {:.3f}), freezing at current pose", name(),
         errorNorm, maxError_, speedNorm, maxSpeed_);
+    safeTarget_ = task_->frame().position();
     task_->target(safeTarget_);
   }
   else
@@ -50,10 +50,10 @@ bool EndEffectorControl::run(mc_control::fsm::Controller & ctl)
   return false;
 }
 
-void EndEffectorControl::teardown(mc_control::fsm::Controller & ctl)
+void RobogamiEEControl::teardown(mc_control::fsm::Controller & ctl)
 {
   ctl.solver().removeTask(task_);
   for(const auto & r : postureRobots_) { ctl.getPostureTask(r)->weight(savedPostureWeights_.at(r)); }
 }
 
-EXPORT_SINGLE_STATE("EndEffectorControl", EndEffectorControl)
+EXPORT_SINGLE_STATE("RobogamiEEControl", RobogamiEEControl)

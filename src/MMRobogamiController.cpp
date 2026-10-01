@@ -30,6 +30,11 @@ void MMRobogamiController::reset(const mc_control::ControllerResetData & reset_d
   placeOnTop("robogami_1", "robogami_2");
   placeOnTop("robogami_2", "robogami_3");
 
+  // Place the box 20cm above the top module's plate (world-aligned, same x/y)
+  Eigen::Vector3d topPos = robots().robot("robogami_3").bodyPosW("top").translation();
+  Eigen::Vector3d boxPos = topPos + Eigen::Vector3d(0, 0.17, 0.15);
+  robots().robot("box").posW(sva::PTransformd(boxPos));
+
   // Set low posture task weights for passive joints, and hide their sliders from the GUI
   for(const auto & robot : {"robogami_1", "robogami_2", "robogami_3"})
   {

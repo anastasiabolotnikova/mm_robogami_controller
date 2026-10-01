@@ -29,6 +29,8 @@ robots:
     module: robogami
   robogami_3:
     module: robogami
+  box:
+    module: object/box
 
 # General constraints, always on
 constraints:
@@ -51,7 +53,7 @@ distanceConstraints:
 
 # Initial set of contacts
 contacts:
-# Gorund to base module connection
+# Ground to base module connection
 - r1: ground
   r2: robogami_1
   r1Surface: AllGround
@@ -93,9 +95,14 @@ contacts:
   r2: robogami_3
   r1Surface: Leg3
   r2Surface: TopLeg3
+# Ground to box fixed contact to keep box in place
+- r1: ground
+  r2: box
+  r1Surface: AllGround
+  r2Surface: Bottom
 
 # Posture task parameters
-# jointWeights are low for the passive DoFs, shared by all Robogami modules
+# Low jointWeights for the passive DoFs
 robogami_1: &robogami-posture
   posture:
     stiffness: 1
@@ -153,20 +160,41 @@ states:
         <<: *stretch-out-target
         robot: robogami_3
 
+  # Avoid colliding with a box
+  AvoidBoxCollision:
+    base: RobogamiEEControl
+    robot: robogami_3
+    frame: topCenter
+    controlOrientation: false
+    maxError: 0.5
+    maxSpeed: 0.5
+    constraints:
+      boxDistance:
+        type: distanceLimit
+        r1: robogami_3
+        r2: box
+        distanceLimits:
+          - body1: top
+            body2: box
+            iDist: 0.07
+            sDist: 0.01
+            damping: 0.
+
   # Interactively control the end-effector
   EndEffectorControl:
-    base: EndEffectorControl
+    base: RobogamiEEControl
     robot: robogami_3
     frame: topCenter
     contrrolOrientation: false
-    maxError: 0.1
+    maxError: 0.5
     maxSpeed: 0.5
 
 # Transitions map
 transitions:
 - [MMRobogamiController_Initial, OK, DefaultPosture, Strict]
 - [DefaultPosture, OK, StretchOut, Strict]
-- [StretchOut, OK, EndEffectorControl, Strict]
+- [StretchOut, OK, AvoidBoxCollision, Strict]
+- [AvoidBoxCollision, OK, EndEffectorControl, Strict]
 - [EndEffectorControl, OK, DefaultPosture, Strict]
 
 # Initial state

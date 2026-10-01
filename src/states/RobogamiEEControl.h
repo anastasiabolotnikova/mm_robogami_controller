@@ -11,7 +11,7 @@
  * if the task error or speed magnitude exceeds a threshold, the target is held at the last
  * safe pose instead of being allowed to track the (presumably erroneous or too aggressive) target.
  */
-struct EndEffectorControl : mc_control::fsm::State
+struct RobogamiEEControl : mc_control::fsm::State
 {
   void configure(const mc_rtc::Configuration & config) override;
 
