@@ -205,7 +205,7 @@ states:
             body2: box
             iDist: 0.07
             sDist: 0.01
-            damping: 0.
+            damping: 0. # 0 = auto-compute from closing velocity when the constraint activates, not "no damping"
 
   # Interactively control the end-effector
   EndEffectorControl:
