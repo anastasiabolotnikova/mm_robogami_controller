@@ -30,10 +30,12 @@ void MMRobogamiController::reset(const mc_control::ControllerResetData & reset_d
   placeOnTop("robogami_1", "robogami_2");
   placeOnTop("robogami_2", "robogami_3");
 
-  // Set low posture task weights for passive joints
+  // Set low posture task weights for passive joints, and hide their sliders from the GUI
   for(const auto & robot : {"robogami_1", "robogami_2", "robogami_3"})
   {
     std::map<std::string, double> jointWeights = config()(robot)("posture")("jointWeights", std::map<std::string, double>{});
-    getPostureTask(robot)->jointWeights(jointWeights);
+    auto postureTask = getPostureTask(robot);
+    postureTask->jointWeights(jointWeights);
+    for(const auto & jw : jointWeights) { gui()->removeElement({"Tasks", postureTask->name(), "Target"}, jw.first); }
   }
 }
