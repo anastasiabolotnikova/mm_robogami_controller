@@ -39,7 +39,15 @@ constraints:
 
 # Distance constraint
 distanceConstraints:
-- useEssential: true
+- r1: robogami_1
+  r2: robogami_1
+  useEssential: true
+- r1: robogami_2
+  r2: robogami_2
+  useEssential: true
+- r1: robogami_3
+  r2: robogami_3
+  useEssential: true
 
 # Initial set of contacts
 contacts:
