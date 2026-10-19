@@ -17,20 +17,18 @@ StatesFiles:
 # If true, state factory will be more verbose
 VerboseStateFactory: false
 
-# Name of the main robot
 MainRobot:
-  name: robogami_1
+  name: box
 
-# Additional robots to load
 robots:
   ground:
     module: env/ground
+  robogami_1:
+    module: robogami_big
   robogami_2:
-    module: robogami
+    module: robogami_medium
   robogami_3:
-    module: robogami
-  box:
-    module: object/box
+    module: robogami_small
 
 # General constraints, always on
 constraints:

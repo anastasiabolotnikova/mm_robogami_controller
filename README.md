@@ -19,12 +19,11 @@ sudo make install
 ```
 
 ## Configure
-Modify the mc_rtc configuration file `$INSTALL_PREFIX/etc/mc_rtc.yaml` so that is uses the Robogami robot and newly installed MMRobogamiController:
+Modify the mc_rtc configuration file `$INSTALL_PREFIX/etc/mc_rtc.yaml` so that it uses the box as the main robot and enables the newly installed MMRobogamiController:
 ```
 # What robot is being controlled
 MainRobot:
-  module: robogami
-  name: robogami_1
+  module: object/box
 # Enabled controllers
 Enabled: [MMRobogamiController]
 ```
