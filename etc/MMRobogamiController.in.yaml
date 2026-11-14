@@ -30,18 +30,38 @@ robots:
   robogami_3:
     module: robogami_small
 
-# General constraints, always on
+# General constraints, always on. Each module's joint limits (kinematics or dynamics constraint, see "dynamics") are
+# set up in MMRobogamiController.cpp
 constraints:
 - type: contact
-- type: kinematics
-  robot: robogami_1
+
+# Robogami modules, base to tip, and their kinematics constraint damper
+modules: [robogami_1, robogami_2, robogami_3]
+moduleKinematicsDamper: [0.1, 0.01, 0.5]
+
+# Motor torque limits. false: kinematics constraint per module (joint position and velocity limits).
+# true: dynamics constraint per module instead (joint position, velocity and torque limits):
+# - motor torques (motors) limited to stallTorqueFraction of each module's URDF effort, which is the motor stall
+#   torque (big 1.9, medium 1.4, small 0.92 Nm); servos overheat when held near stall, so use a continuous-duty
+#   fraction;
+# - passive joints not actuated (passiveTorqueLimit, Nm, 0 = not actuated): the load goes through the closed leg
+#   chains. Needs Tasks with the self-contact fix (branch selfContactForces);
+# - the descriptions' contact surfaces are single points that can only push, so the structural surfaces
+#   (rigidSurfaces of every module, and the surface the arm is mounted on) are replaced at start by surfaces that
+#   transmit a full wrench (three points on a circle of rigidSurfaceRadius, each with two opposite friction cones).
+#   This makes the QP several times slower: simulation only;
+# - the torque split is not unique (the QP has no torque objective): the constraint guarantees that a split within
+#   the limits exists; the logged torques (torque_<module>_<motor>, torqueStallRatio_<module>_<motor>) are one such
+#   split.
+dynamics:
+  enabled: false
+  motors: [l1, l2, l3]
+  stallTorqueFraction: 0.5 # 50% of stall torque
+  passiveTorqueLimit: 0.0 # Nm
+  rigidSurfaces: [Base, Top, Leg2, Leg3, TopLeg2, TopLeg3]
+  rigidSurfaceRadius: 0.01 # m (shortest lever arm: radius / 2)
   damper: [0.1, 0.01, 0.5]
-- type: kinematics
-  robot: robogami_2
-  damper: [0.1, 0.01, 0.5]
-- type: kinematics
-  robot: robogami_3
-  damper: [0.1, 0.01, 0.5]
+  velocityPercent: 0.5
 
 # Distance constraint
 distanceConstraints:
@@ -57,11 +77,12 @@ distanceConstraints:
 
 # Initial set of contacts
 contacts:
-# Ground to base module connection
-- r1: ground
-  r2: robogami_1
-  r1Surface: AllGround
-  r2Surface: Base
+# Ground to base module connection (module first: its Base surface decides the contact's force model, which matters
+# with torque limits)
+- r1: robogami_1
+  r2: ground
+  r1Surface: Base
+  r2Surface: AllGround
 # Bottom to middle module connection
 - r1: robogami_1
   r2: robogami_2

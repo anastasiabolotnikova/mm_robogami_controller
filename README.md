@@ -40,6 +40,24 @@ Terminal 2
 mc_rtc_ticker
 ```
 
+## Torque limits (simulation only)
+
+`dynamics: {enabled: true}` in the controller configuration replaces each module's kinematics constraint by a dynamics
+constraint that also limits the motor torques, to `stallTorqueFraction` (default 0.5) of each module's URDF effort,
+i.e. of the motor stall torque (big 1.9, medium 1.4, small 0.92 Nm). The passive joints are not actuated
+(`passiveTorqueLimit`, default 0 Nm), so the load goes through the closed leg chains; this needs Tasks with the
+self-contact fix (branch `selfContactForces`). The structural contact surfaces (`rigidSurfaces` of every module, and
+the surface the arm is mounted on) are replaced at start by surfaces that transmit a full wrench. Logged:
+`torque_<module>_<motor>` and `torqueStallRatio_<module>_<motor>`; GUI: `Robogami/Torque` shows the largest share of
+stall. The torque split is not unique (the QP has no torque objective): the constraint guarantees that a split within
+the limits exists, and the logged torques are one such split.
+
+It is off by default because it is too slow for real time: a control cycle takes about 36 ms instead of 2.5 ms
+(5 ms time step). In simulation the base module's motors stay below about 8% of stall during the waypoint and circle
+states. The modules' joint limits are set up in `MMRobogamiController.cpp` from `modules` and
+`moduleKinematicsDamper`; the ground contact lists the module first, so that its surface decides the contact's
+force model.
+
 ## States
 
 The FSM transitions are `Strict`: each state runs until you manually confirm the next transition in the GUI.
